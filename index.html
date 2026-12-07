@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Babad Pasoendan - Perpustakaan Online</title>
+<style>
+  *{box-sizing:border-box} body{margin:0;font-family:Georgia,serif;background:#fdf6e3;color:#2b2118}
+  header{background:#5b2c1a;color:#fff;padding:16px;text-align:center;position:sticky;top:0;z-index:10}
+  header h1{margin:0;font-size:20px} header p{margin:4px 0 0;font-size:12px;opacity:.85}
+  .toolbar{display:flex;gap:8px;padding:10px;background:#fff;border-bottom:1px solid #e5d5b8;position:sticky;top:66px;z-index:9}
+  .toolbar input{flex:1;padding:10px;border:1px solid #ccc;border-radius:8px}
+  .toolbar button{padding:10px 14px;border:0;border-radius:8px;background:#5b2c1a;color:#fff;font-weight:bold}
+  .layout{display:flex;max-width:1100px;margin:0 auto}
+  aside{width:260px;padding:14px;border-right:1px solid #e5d5b8;background:#fff}
+  aside h3{margin:0 0 8px;font-size:14px} aside button{display:block;width:100%;text-align:left;padding:8px;border:0;background:none;cursor:pointer;border-radius:6px}
+  aside button:hover, aside button.active{background:#fdf6e3;font-weight:bold}
+  main{flex:1;padding:14px}
+  .card{background:#fff;border:1px solid #e5d5b8;border-radius:12px;padding:16px}
+  .card h2{margin:0 0 4px} .meta{font-size:12px;color:#888;margin-bottom:12px}
+  .dua{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .box{border:1px solid #eee;border-radius:10px;padding:12px;white-space:pre-wrap;line-height:1.7;font-size:15px}
+  .box.sunda{background:#fff8e6} .box.indo{background:#eef7ee}
+  iframe{width:100%;height:600px;border:1px solid #ddd;border-radius:10px}
+  .nav{display:flex;justify-content:space-between;margin-top:12px}
+  @media(max-width:700px){.layout{flex-direction:column} aside{width:100%} .dua{grid-template-columns:1fr} iframe{height:450px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>📚 BABAD PASOENDAN</h1>
+  <p>Djeung Ringkesan Babad Hindia • A.C. Deenik • 1929 • Perpustakaan Online</p>
+</header>
+
+<div class="toolbar">
+  <input id="cari" placeholder="Cari: Pajajaran, Dipati Ukur, VOC...">
+  <button onclick="cari()">Cari</button>
+  <button onclick="bukaPdf()">📄 PDF Asli</button>
+</div>
+
+<div class="layout">
+  <aside>
+    <h3>DAFTAR ISI</h3>
+    <div id="daftarIsi"></div>
+  </aside>
+  <main>
+    <div class="card">
+      <h2 id="judulBab">Selamat Datang</h2>
+      <div class="meta" id="metaBab">130 Halaman • Ejaan Lama 1929 • Disoendakeun koe Rd. Satjadibrata</div>
+      <div class="dua">
+        <div><b>Sunda Lama (Asli)</b><div class="box sunda" id="teksSunda">Pilih bab di kiri untuk mulai membaca. Contoh halaman 9 tentang bangsa asli di Djawa...</div></div>
+        <div><b>Indonesia Modern (Terjemahan)</b><div class="box indo" id="teksIndo">Terjemahan akan muncul di sini. Klik tombol Terjemahkan di bawah untuk minta AI menerjemahkan halaman ini.</div></div>
+      </div>
+      <div class="nav">
+        <button onclick="pindah(-1)">← Sebelumnya</button>
+        <button onclick="terjemahkan()">✨ Terjemahkan Halaman Ini</button>
+        <button onclick="pindah(1)">Berikutnya →</button>
+      </div>
+      <div style="margin-top:14px"><iframe id="pdfView" src="buku/Babad_Pasoendan.pdf#page=1" style="display:none"></iframe></div>
+    </div>
+  </main>
+</div>
+
+<script>
+const BAB = [
+  {judul:"1. Djaman Baheula - Bangsa Asli", hal:9, sunda:"antara golongan koelon (senopatina Tjioeng Wanara) djeung golongan tengah (senopatina Aria Banga) noe toengtoengna netepkeun wates, nja eta Tji Pamali...", indo:"Antara golongan kulon (senopatinya Ciung Wanara) dan golongan tengah (senopatinya Aria Banga) yang akhirnya menetapkan batas, yaitu Ci Pamali..."},
+  {judul:"2. Oerang Hindoe Datang", hal:11, sunda:"Abad kadoea oerang Hindoe ngaboeniaga dip. Djawa...", indo:"Pada abad ke-2 orang Hindu berdagang di Pulau Jawa. Agamanya: Brahma - Wisnu - Siwa. Ada 4 kasta..."},
+  {judul:"3. Karadjaan Pajajaran", hal:24, sunda:"(Isi halaman 24 - masih perlu diketik dari PDF...)", indo:"(Belum diterjemahkan - klik Terjemahkan)"},
+  {judul:"4. Islam Masuk ka Pasoendan", hal:35, sunda:"(Isi halaman 35...)", indo:"(Belum diterjemahkan)"},
+  {judul:"5. Dipati Ukur", hal:49, sunda:"(Isi halaman 49...)", indo:"(Belum diterjemahkan)"},
+];
+let idx=0;
+function render(){
+  const b=BAB[idx];
+  document.getElementById('judulBab').innerText=b.judul;
+  document.getElementById('metaBab').innerText='Halaman '+b.hal+' • dari 130 halaman';
+  document.getElementById('teksSunda').innerText=b.sunda;
+  document.getElementById('teksIndo').innerText=b.indo;
+  document.querySelectorAll('#daftarIsi button').forEach((el,i)=>el.classList.toggle('active',i===idx));
+}
+function pindah(n){ idx=Math.max(0,Math.min(BAB.length-1,idx+n)); render(); }
+function bukaPdf(){ const f=document.getElementById('pdfView'); f.style.display=f.style.display==='none'?'block':'none'; f.src='buku/Babad_Pasoendan.pdf#page='+BAB[idx].hal; }
+function cari(){ const q=document.getElementById('cari').value.toLowerCase(); const i=BAB.findIndex(b=>(b.judul+b.sunda+b.indo).toLowerCase().includes(q)); if(i>=0){idx=i;render();} else alert('Belum ketemu di 5 bab contoh. Nanti kalau udah 130 halaman, pasti ketemu.'); }
+function terjemahkan(){ alert('Nanti ini nyambung ke AI kayak Asisten PKB, otomatis terjemahin Sunda Lama ke Indonesia.'); }
+const di=document.getElementById('daftarIsi');
+BAB.forEach((b,i)=>{ const btn=document.createElement('button'); btn.innerText=b.judul; btn.onclick=()=>{idx=i;render();}; di.appendChild(btn); });
+render();
+</script>
+</body>
+</html>

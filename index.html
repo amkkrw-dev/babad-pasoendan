@@ -6,25 +6,26 @@
 <title>Babad Pasoendan - Perpustakaan Online</title>
 <style>
   *{box-sizing:border-box} body{margin:0;font-family:Georgia,serif;background:#fdf6e3;color:#2b2118}
-  header{background:#5b2c1a;color:#fff;padding:16px;text-align:center;position:sticky;top:0;z-index:10}
-  header h1{margin:0;font-size:20px} header p{margin:4px 0 0;font-size:12px;opacity:.85}
-  .toolbar{display:flex;gap:8px;padding:10px;background:#fff;border-bottom:1px solid #e5d5b8;position:sticky;top:68px;z-index:9}
-  .toolbar input{flex:1;padding:10px;border:1px solid #ccc;border-radius:8px}
-  .toolbar button{padding:10px 14px;border:0;border-radius:8px;background:#5b2c1a;color:#fff;font-weight:bold;cursor:pointer}
-  .layout{display:flex;max-width:1100px;margin:0 auto}
-  aside{width:260px;padding:14px;border-right:1px solid #e5d5b8;background:#fff}
-  aside h3{margin:0 0 8px;font-size:14px} aside button{display:block;width:100%;text-align:left;padding:8px;border:0;background:none;cursor:pointer;border-radius:6px}
-  aside button:hover, aside button.active{background:#fdf6e3;font-weight:bold}
-  main{flex:1;padding:14px}
+  header{background:#5b2c1a;color:#fff;padding:16px;text-align:center}
+  header h1{margin:0;font-size:22px} header p{margin:6px 0 0;font-size:13px;opacity:.9}
+  .toolbar{display:flex;gap:8px;padding:10px;background:#fff;border-bottom:1px solid #e5d5b8;flex-wrap:wrap}
+  .toolbar input{flex:1;min-width:160px;padding:11px;border:1px solid #ccc;border-radius:8px;font-size:15px}
+  .toolbar button{padding:11px 14px;border:0;border-radius:8px;background:#5b2c1a;color:#fff;font-weight:bold;cursor:pointer;font-size:14px}
+  .layout{max-width:1100px;margin:0 auto;padding:12px}
+  aside{background:#fff;border:1px solid #e5d5b8;border-radius:12px;padding:12px;margin-bottom:12px}
+  aside h3{margin:0 0 8px;font-size:14px}
+  .daftar{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+  .daftar button{white-space:nowrap;padding:8px 12px;border:1px solid #e5d5b8;background:#fdf6e3;border-radius:20px;cursor:pointer}
+  .daftar button.active{background:#5b2c1a;color:#fff;font-weight:bold}
   .card{background:#fff;border:1px solid #e5d5b8;border-radius:12px;padding:16px}
-  .card h2{margin:0 0 4px} .meta{font-size:12px;color:#888;margin-bottom:12px}
+  .card h2{margin:0 0 4px;font-size:20px} .meta{font-size:12px;color:#888;margin-bottom:12px}
   .dua{display:grid;grid-template-columns:1fr 1fr;gap:12px}
   .box{border:1px solid #eee;border-radius:10px;padding:12px;white-space:pre-wrap;line-height:1.7;font-size:15px;min-height:120px}
   .box.sunda{background:#fff8e6} .box.indo{background:#eef7ee}
   iframe{width:100%;height:600px;border:1px solid #ddd;border-radius:10px;margin-top:12px}
-  .nav{display:flex;justify-content:space-between;gap:8px;margin-top:12px;flex-wrap:wrap}
-  .nav button{padding:10px 12px;border:0;border-radius:8px;background:#5b2c1a;color:#fff;font-weight:bold;cursor:pointer}
-  @media(max-width:700px){.layout{flex-direction:column} aside{width:100%} .dua{grid-template-columns:1fr} iframe{height:450px}}
+  .nav{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+  .nav button{flex:1;padding:11px;border:0;border-radius:8px;background:#5b2c1a;color:#fff;font-weight:bold;cursor:pointer}
+  @media(max-width:700px){.dua{grid-template-columns:1fr} iframe{height:450px} header h1{font-size:20px}}
 </style>
 </head>
 <body>
@@ -35,4 +36,56 @@
 
 <div class="toolbar">
   <input id="cari" placeholder="Cari: Pajajaran, Dipati Ukur, VOC...">
-  <button onclick="cari()">Cari
+  <button onclick="cari()">Cari</button>
+  <button onclick="bukaPdf()">📄 PDF Asli</button>
+  <button onclick="window.open('Babad_Pasoendan.pdf','_blank')">⬇ Download</button>
+</div>
+
+<div class="layout">
+  <aside>
+    <h3>DAFTAR ISI - Geser ke kanan ➜</h3>
+    <div class="daftar" id="daftarIsi"></div>
+  </aside>
+  <div class="card">
+    <h2 id="judulBab">Selamat Datang</h2>
+    <div class="meta" id="metaBab">130 Halaman • Ejaan Lama 1929</div>
+    <div class="dua">
+      <div><b>Sunda Lama (Asli)</b><div class="box sunda" id="teksSunda">Pilih bab di atas untuk mulai membaca.</div></div>
+      <div><b>Indonesia Modern</b><div class="box indo" id="teksIndo">Terjemahan akan muncul di sini.</div></div>
+    </div>
+    <div class="nav">
+      <button onclick="pindah(-1)">← Sebelumnya</button>
+      <button onclick="terjemahkan()">✨ Terjemahkan</button>
+      <button onclick="pindah(1)">Berikutnya →</button>
+    </div>
+    <iframe id="pdfView" src="Babad_Pasoendan.pdf#page=1" style="display:none"></iframe>
+  </div>
+</div>
+
+<script>
+const BAB = [
+  {judul:"1. Djaman Baheula", hal:9, sunda:"antara golongan koelon (senopatina Tjioeng Wanara) djeung golongan tengah (senopatina Aria Banga) noe toengtoengna netepkeun wates, nja eta Tji Pamali...", indo:"Antara golongan kulon (senopatinya Ciung Wanara) dan golongan tengah (senopatinya Aria Banga) yang akhirnya menetapkan batas, yaitu Ci Pamali..."},
+  {judul:"2. Oerang Hindoe Datang", hal:11, sunda:"Abad kadoea oerang Hindoe ngaboeniaga dip. Djawa...", indo:"Pada abad ke-2 orang Hindu berdagang di Pulau Jawa. Agamanya: Brahma - Wisnu - Siwa. Ada 4 kasta..."},
+  {judul:"3. Karadjaan Pajajaran", hal:24, sunda:"(Isi halaman 24 - masih perlu diketik dari PDF...)", indo:"(Belum diterjemahkan)"},
+  {judul:"4. Islam Masuk", hal:35, sunda:"(Isi halaman 35...)", indo:"(Belum diterjemahkan)"},
+  {judul:"5. Dipati Ukur", hal:49, sunda:"(Isi halaman 49...)", indo:"(Belum diterjemahkan)"},
+];
+let idx=0;
+function render(){
+  const b=BAB[idx];
+  document.getElementById('judulBab').innerText=b.judul;
+  document.getElementById('metaBab').innerText='Halaman '+b.hal+' • dari 130 halaman';
+  document.getElementById('teksSunda').innerText=b.sunda;
+  document.getElementById('teksIndo').innerText=b.indo;
+  document.querySelectorAll('#daftarIsi button').forEach((el,i)=>el.classList.toggle('active',i===idx));
+}
+function pindah(n){ idx=Math.max(0,Math.min(BAB.length-1,idx+n)); render(); }
+function bukaPdf(){ const f=document.getElementById('pdfView'); const show=f.style.display==='none'; f.style.display=show?'block':'none'; if(show) f.src='Babad_Pasoendan.pdf#page='+BAB[idx].hal; f.scrollIntoView({behavior:'smooth'}); }
+function cari(){ const q=document.getElementById('cari').value.toLowerCase(); const i=BAB.findIndex(b=>(b.judul+b.sunda+b.indo).toLowerCase().includes(q)); if(i>=0){idx=i;render();} else alert('Belum ketemu di 5 bab contoh.'); }
+function terjemahkan(){ alert('Nanti nyambung ke AI, otomatis terjemahin Sunda Lama ke Indonesia.'); }
+const di=document.getElementById('daftarIsi');
+BAB.forEach((b,i)=>{ const btn=document.createElement('button'); btn.innerText=b.judul; btn.onclick=()=>{idx=i;render();}; di.appendChild(btn); });
+render();
+</script>
+</body>
+</html>
